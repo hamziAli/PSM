@@ -121,8 +121,15 @@ export function AdminDashboardClient({ adminName }: { adminName: string }) {
   const [recurringWeeks, setRecurringWeeks] = useState(4);
   const [creatingSlot, setCreatingSlot] = useState(false);
 
-  // Settings State
+  // Settings & Admin Team State
   const [savingSettings, setSavingSettings] = useState(false);
+  const [admins, setAdmins] = useState<
+    { id: string; fullName: string; email: string; createdAt: string }[]
+  >([]);
+  const [newAdminName, setNewAdminName] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [addingAdmin, setAddingAdmin] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -132,18 +139,21 @@ export function AdminDashboardClient({ adminName }: { adminName: string }) {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [bRes, sRes] = await Promise.all([
+      const [bRes, sRes, aRes] = await Promise.all([
         fetch("/api/admin/bookings"),
         fetch("/api/admin/slots"),
+        fetch("/api/admin/admins"),
       ]);
       const bData = await bRes.json();
       const sData = await sRes.json();
+      const aData = await aRes.json();
       setBookings(bData.bookings || []);
       setMetrics(
         bData.metrics || { totalStudents: 0, upcoming: 0, pending: 0, completed: 0 }
       );
       setWhatsappLink(bData.whatsappGroupLink || "");
       setSlots(sData.slots || []);
+      setAdmins(aData.admins || []);
     } catch {
       showToast("Failed to load CRM data.");
     } finally {
@@ -286,6 +296,47 @@ export function AdminDashboardClient({ adminName }: { adminName: string }) {
       }
     } finally {
       setSavingSettings(false);
+    }
+  };
+
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddingAdmin(true);
+    try {
+      const res = await fetch("/api/admin/admins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: newAdminName,
+          email: newAdminEmail,
+          password: newAdminPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Failed to add admin.");
+      } else {
+        showToast(`Admin access granted to ${data.admin.email}.`);
+        setNewAdminName("");
+        setNewAdminEmail("");
+        setNewAdminPassword("");
+        await fetchAll();
+      }
+    } finally {
+      setAddingAdmin(false);
+    }
+  };
+
+  const handleRemoveAdmin = async (id: string) => {
+    const res = await fetch(`/api/admin/admins?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "Could not remove admin.");
+    } else {
+      showToast("Admin removed.");
+      await fetchAll();
     }
   };
 
@@ -810,46 +861,148 @@ export function AdminDashboardClient({ adminName }: { adminName: string }) {
 
       {/* TAB 4: COMMUNITY & SYSTEM SETTINGS */}
       {tab === "settings" && (
-        <div className="max-w-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-6">
-          <div className="border-b border-[var(--border-hairline)] pb-4">
-            <div className="font-mono text-xs uppercase tracking-widest text-[#01FF01]">
-              [PLATFORM_SETTINGS // LIVE SYNC]
+        <div className="grid gap-8 lg:grid-cols-12">
+          {/* WhatsApp Link Manager */}
+          <div className="lg:col-span-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-6 h-fit">
+            <div className="border-b border-[var(--border-hairline)] pb-4">
+              <div className="font-mono text-xs uppercase tracking-widest text-[#01FF01]">
+                [PLATFORM_SETTINGS // LIVE SYNC]
+              </div>
+              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-bold uppercase">
+                WhatsApp Group Invite Link Manager
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Updating this URL immediately updates the post-booking confirmation
+                ticket and every student&apos;s Dashboard across the platform.
+              </p>
             </div>
-            <h2 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-bold uppercase">
-              WhatsApp Group Invite Link Manager
-            </h2>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Updating this URL immediately updates the post-booking confirmation
-              ticket and every student&apos;s Dashboard across the platform.
-            </p>
+
+            <form onSubmit={handleSaveSettings} className="space-y-4">
+              <div className="space-y-2">
+                <label className="block font-mono text-xs uppercase text-[var(--text-muted)]">
+                  Official PSM Alumni WhatsApp Group URL
+                </label>
+                <div className="flex items-center border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3">
+                  <Link2 className="h-4 w-4 text-[#01FF01] mr-2 shrink-0" />
+                  <input
+                    type="url"
+                    required
+                    value={whatsappLink}
+                    onChange={(e) => setWhatsappLink(e.target.value)}
+                    placeholder="https://chat.whatsapp.com/..."
+                    className="w-full bg-transparent py-3 font-mono text-sm outline-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingSettings}
+                className="inline-flex items-center gap-2 bg-[#01FF01] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-widest text-[#0A0A0A] hover:opacity-90 disabled:opacity-50"
+              >
+                <span>{savingSettings ? "SAVING..." : "SAVE & PUBLISH"}</span>
+              </button>
+            </form>
           </div>
 
-          <form onSubmit={handleSaveSettings} className="space-y-4">
-            <div className="space-y-2">
-              <label className="block font-mono text-xs uppercase text-[var(--text-muted)]">
-                Official PSM Alumni WhatsApp Group URL
-              </label>
-              <div className="flex items-center border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3">
-                <Link2 className="h-4 w-4 text-[#01FF01] mr-2 shrink-0" />
-                <input
-                  type="url"
-                  required
-                  value={whatsappLink}
-                  onChange={(e) => setWhatsappLink(e.target.value)}
-                  placeholder="https://chat.whatsapp.com/..."
-                  className="w-full bg-transparent py-3 font-mono text-sm outline-none"
-                />
+          {/* Admin Team & Access Manager */}
+          <div className="lg:col-span-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[var(--border-hairline)] pb-4">
+              <div className="font-mono text-xs uppercase tracking-widest text-[#01FF01]">
+                [ADMIN_ACCESS // TEAM CONTROL]
               </div>
+              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-bold uppercase">
+                Add &amp; Manage Admins
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Grant Admin CRM access to a new email and password (or update an
+                existing user&apos;s admin password).
+              </p>
             </div>
 
-            <button
-              type="submit"
-              disabled={savingSettings}
-              className="inline-flex items-center gap-2 bg-[#01FF01] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-widest text-[#0A0A0A] hover:opacity-90 disabled:opacity-50"
-            >
-              <span>{savingSettings ? "SAVING..." : "SAVE & PUBLISH"}</span>
-            </button>
-          </form>
+            <form onSubmit={handleAddAdmin} className="space-y-4">
+              <div className="space-y-2">
+                <label className="block font-mono text-xs uppercase text-[var(--text-muted)]">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newAdminName}
+                  onChange={(e) => setNewAdminName(e.target.value)}
+                  placeholder="e.g., Aleena Mohsin"
+                  className="w-full border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm outline-none focus:border-[#01FF01]"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block font-mono text-xs uppercase text-[var(--text-muted)]">
+                  Admin Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={newAdminEmail}
+                  onChange={(e) => setNewAdminEmail(e.target.value)}
+                  placeholder="admin@example.com"
+                  className="w-full border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm outline-none focus:border-[#01FF01]"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block font-mono text-xs uppercase text-[var(--text-muted)]">
+                  Admin Password (min 8 chars) *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newAdminPassword}
+                  onChange={(e) => setNewAdminPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm outline-none focus:border-[#01FF01]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={addingAdmin}
+                className="inline-flex items-center gap-2 bg-[#01FF01] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-widest text-[#0A0A0A] hover:opacity-90 disabled:opacity-50"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{addingAdmin ? "ADDING ADMIN..." : "ADD / UPDATE ADMIN"}</span>
+              </button>
+            </form>
+
+            <div className="border-t border-[var(--border-hairline)] pt-4 space-y-2">
+              <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                ACTIVE ADMINS ({admins.length})
+              </div>
+              <div className="space-y-2">
+                {admins.map((a) => (
+                  <div
+                    key={a.id}
+                    className="flex items-center justify-between border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-3.5 py-2.5"
+                  >
+                    <div>
+                      <div className="text-sm font-semibold">{a.fullName}</div>
+                      <div className="font-mono text-xs text-[var(--text-muted)]">
+                        {a.email}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAdmin(a.id)}
+                      aria-label="Remove admin"
+                      className="border border-[var(--border-hairline)] p-1.5 text-[var(--text-muted)] hover:border-red-500 hover:text-red-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
