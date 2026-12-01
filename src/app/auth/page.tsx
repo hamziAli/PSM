@@ -59,13 +59,6 @@ function AuthFormInner() {
     }
   };
 
-  const quickFill = (demoEmail: string, demoPass: string, targetMode: AuthMode) => {
-    setMode(targetMode);
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError("");
-  };
-
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {/* Left Editorial Panel */}
@@ -220,9 +213,7 @@ function AuthFormInner() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={
-                  mode === "admin" ? "hamza@psmalumni.org" : "student@psm.edu.om"
-                }
+                placeholder="you@example.com"
                 className="w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-sm outline-none transition-colors focus:border-[#01FF01]"
               />
             </div>
@@ -259,36 +250,6 @@ function AuthFormInner() {
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-
-          {/* Quick Demo Credentials Box */}
-          <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
-              [SEEDED_ACCOUNTS // ONE-CLICK FILL]
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => quickFill("student@psm.edu.om", "Student@PSM2026", "login")}
-                className="border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1.5 font-mono text-[11px] hover:border-[#01FF01]"
-              >
-                Student Demo
-              </button>
-              <button
-                type="button"
-                onClick={() => quickFill("hamza@psmalumni.org", "Hamza@PSM2024", "admin")}
-                className="border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1.5 font-mono text-[11px] hover:border-[#01FF01]"
-              >
-                Admin: Hamza Ali
-              </button>
-              <button
-                type="button"
-                onClick={() => quickFill("aleena@psmalumni.org", "Aleena@PSM2024", "admin")}
-                className="border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1.5 font-mono text-[11px] hover:border-[#01FF01]"
-              >
-                Admin: Aleena Mohsin
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
