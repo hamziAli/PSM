@@ -10,7 +10,7 @@ A production-ready career consultancy web application and CRM platform for the *
    ```bash
    npm install
    ```
-2. **Initialize database & seed Admins + initial availability slots:**
+2. **Initialize database & seed initial availability slots + settings:**
    ```bash
    npx prisma generate
    npx prisma db push
@@ -22,12 +22,8 @@ A production-ready career consultancy web application and CRM platform for the *
    ```
    Open `http://localhost:3000`.
 
-### Pre-Seeded Accounts
-| Role | Name | Email | Password |
-| :--- | :--- | :--- | :--- |
-| **Admin** | Hamza Ali | `hamza@psmalumni.org` | `Hamza@PSM2024` |
-| **Admin** | Aleena Mohsin | `aleena@psmalumni.org` | `Aleena@PSM2024` |
-| **Student** | Ayaan Tariq | `student@psm.edu.om` | `Student@PSM2026` |
+### Admin Access Management
+Admins can add new admins (with Full Name, Email, and Password) or manage existing admin accounts directly inside **`/admin` → WhatsApp & Settings → Add & Manage Admins**.
 
 ---
 

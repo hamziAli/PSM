@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -13,45 +12,7 @@ function formatDate(date: Date): string {
 async function main() {
   console.log("Seeding PSM Alumni Consultancy database...");
 
-  // 1. Seed Admins (Hamza Ali & Aleena Mohsin) + Demo Student
-  const hamzaHash = await bcrypt.hash("Hamza@PSM2024", 10);
-  const aleenaHash = await bcrypt.hash("Aleena@PSM2024", 10);
-  const studentHash = await bcrypt.hash("Student@PSM2026", 10);
-
-  await prisma.user.upsert({
-    where: { email: "hamza@psmalumni.org" },
-    update: {},
-    create: {
-      fullName: "Hamza Ali",
-      email: "hamza@psmalumni.org",
-      passwordHash: hamzaHash,
-      role: "admin",
-    },
-  });
-
-  await prisma.user.upsert({
-    where: { email: "aleena@psmalumni.org" },
-    update: {},
-    create: {
-      fullName: "Aleena Mohsin",
-      email: "aleena@psmalumni.org",
-      passwordHash: aleenaHash,
-      role: "admin",
-    },
-  });
-
-  await prisma.user.upsert({
-    where: { email: "student@psm.edu.om" },
-    update: {},
-    create: {
-      fullName: "Ayaan Tariq",
-      email: "student@psm.edu.om",
-      passwordHash: studentHash,
-      role: "student",
-    },
-  });
-
-  // 2. Seed Platform Settings
+  // 1. Seed Platform Settings
   await prisma.platformSettings.upsert({
     where: { id: 1 },
     update: {},
