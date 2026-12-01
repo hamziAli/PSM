@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  fullName     String    @map("full_name")
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String    @default("student") // "student" | "admin"
+  createdAt    DateTime  @default(now()) @map("created_at")
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model AvailabilitySlot {
+  id         String    @id @default(cuid())
+  mentorName String    @map("mentor_name") // "Hamza Ali" | "Aleena Mohsin"
+  date       String    // YYYY-MM-DD
+  startTime  String    @map("start_time") // e.g. "05:00 PM AST"
+  endTime    String    @map("end_time")   // e.g. "05:30 PM AST"
+  isBooked   Boolean   @default(false) @map("is_booked")
+  isBlocked  Boolean   @default(false) @map("is_blocked")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  bookings   Booking[]
+
+  @@unique([mentorName, date, startTime])
+  @@index([date, isBooked, isBlocked])
+  @@map("availability_slots")
+}
+
+model Booking {
+  id                 String           @id @default(cuid())
+  trackingCode       String           @unique @map("tracking_code")
+  studentId          String           @map("student_id")
+  slotId             String           @map("slot_id")
+  mentorName         String           @map("mentor_name")
+  studentClass       String           @map("student_class") // "9th" | "10th" | "11th" | "12th"
+  stream             String           // "Pre-Med" | "CompSci" | "Pre-Engg"
+  percentageObtained Float            @map("percentage_obtained")
+  whatsappNumber     String           @map("whatsapp_number")
+  targetRegion       String           @map("target_region") // "Pakistan" | "Abroad" | "Both"
+  notes              String           @default("")
+  status             String           @default("Pending") // "Pending" | "Confirmed" | "Rescheduled" | "Completed" | "Cancelled"
+  meetingLink        String?          @map("meeting_link")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  student User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  slot    AvailabilitySlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model PlatformSettings {
+  id                Int      @id @default(1)
+  whatsappGroupLink String   @map("whatsapp_group_link")
+  updatedBy         String   @default("System") @map("updated_by")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
+}
