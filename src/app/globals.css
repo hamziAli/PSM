@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-primary: #ffffff;
+  --bg-surface: #f6f6f6;
+  --text-primary: #050505;
+  --text-muted: #52525b;
+  --border-hairline: #e4e4e7;
+  --accent: #01ff01;
+  --accent-fg: #0a0a0a;
+}
+
+.dark {
+  --bg-primary: #050505;
+  --bg-surface: #0f0f0f;
+  --text-primary: #ffffff;
+  --text-muted: #a1a1aa;
+  --border-hairline: #222222;
+  --accent: #01ff01;
+  --accent-fg: #0a0a0a;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-surface);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-hairline: var(--border-hairline);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-syne);
+}
+
+* {
+  border-color: var(--border-hairline);
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #01ff01;
+  color: #0a0a0a;
+}
+
+/* Custom subtle Swiss editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #01ff01;
+}
+
+/* Editorial grid pattern utility */
+.bg-swiss-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+}
